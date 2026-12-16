@@ -17,6 +17,8 @@ import org.example.library.dto.BookRequest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
 @Service
 public class BookService {
 
@@ -83,7 +85,15 @@ public class BookService {
         }
         Book book = new Book();
         copyRequestToBook(request,book);
-        return bookRepository.save(book);
+
+        // 第一次：INSERT，目的是拿到数据库生成的自增 id
+        Book saved = bookRepository.save(book);
+
+        // 此时 saved.getId() 才有值，才能算编号
+        saved.setBookNo(buildBookNo(saved));
+
+        // 第二次：UPDATE，把编号写进去
+        return bookRepository.save(saved);
     }
 
     @Transactional
@@ -101,6 +111,7 @@ public class BookService {
             );
         }
         copyRequestToBook(request,book);
+        book.setBookNo(buildBookNo(book));
         return bookRepository.save(book);
     }
 
@@ -124,5 +135,21 @@ public class BookService {
         book.setCategory(request.category());
         book.setStock(request.stock());
     }
-
+    /** 分类 → 编号前缀，key 必须和 BookRequest 的 @Pattern 完全一致 */
+    private static final Map<String, String> CATEGORY_PREFIX = Map.of(
+            "技术", "TECH",
+            "文学", "LITE",
+            "科普", "SCIE",
+            "旅行", "TRAV"
+    );
+    /** 根据分类 + id 生成业务编号，如 TECH00001 */
+    private String buildBookNo(Book book) {
+        String prefix = CATEGORY_PREFIX.get(book.getCategory());
+        if (prefix == null) {
+            throw new BusinessException(
+                    HttpStatus.BAD_REQUEST, 40004, "未知的图书分类：" + book.getCategory());
+        }
+        // %05d 表示整数至少 5 位，不够左边补 0
+        return prefix + String.format("%05d", book.getId());
+    }
 }

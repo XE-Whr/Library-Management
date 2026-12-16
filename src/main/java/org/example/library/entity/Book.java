@@ -11,6 +11,9 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private  Long id;
 
+    @Column(name="book_no",unique = true,length = 10)
+    private String bookNo;
+
 
     @Column(name="title",nullable = false,length = 100)
     private  String title;
@@ -64,6 +67,12 @@ public class Book {
         return stock;
     }
 
+    public String getBookNo() {
+        return bookNo;
+    }
+    public void setBookNo(String bookNo) {
+        this.bookNo = bookNo;
+    }
     public void setStock(Integer stock) {
         this.stock = stock;
     }
