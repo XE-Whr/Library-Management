@@ -55,7 +55,7 @@
         empty-text="暂无图书"
         style="width: 100%"
       >
-        <el-table-column prop="id" label="图书编号" width="100" />
+        <el-table-column prop="bookNo" label="图书编号" width="130" />
         <el-table-column
           prop="title"
           label="书名"
@@ -97,6 +97,11 @@
       @closed="handleDialogClosed"
     >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
+        <!-- 编辑时只读展示业务编号，新增时还没生成所以不显示 -->
+        <el-form-item v-if="dialogMode === 'edit'" label="图书编号">
+          <el-input :model-value="form.bookNo" disabled />
+        </el-form-item>
+
         <el-form-item label="书名" prop="title">
           <el-input
             v-model="form.title"
@@ -174,6 +179,7 @@ const query = reactive({
 });
 
 const form = reactive({
+  bookNo: "",
   title: "",
   author: "",
   category: "",
@@ -226,6 +232,7 @@ const rules = {
 };
 
 function resetForm() {
+  form.bookNo = "";
   form.title = "";
   form.author = "";
   form.category = "";
@@ -314,6 +321,7 @@ function openEditDialog(row) {
   dialogMode.value = "edit";
   editingId.value = row.id;
 
+  form.bookNo = row.bookNo || "";
   form.title = row.title;
   form.author = row.author;
   form.category = row.category;
