@@ -71,18 +71,35 @@ public class BookService {
 //`@Transactional`：事务保护
 //`save`：真正执行插入
     public Book create(BookRequest request){
+        // 先 trim，和入库的值保持一致，否则 " abc" 和 "abc" 会绕过查重
+        String title = request.title().trim();
+        String author = request.author().trim();
+        // 书名和作者同时相同才算重复
+        if(bookRepository.existsByTitleAndAuthor(title,author)){
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,// 409，语义是"资源冲突"
+                    40901, "库存中已有《" + title + "》（作者：" + author + "），请勿重复添加"
+            );
+        }
         Book book = new Book();
-        copyRequestToBook(request, book);
+        copyRequestToBook(request,book);
         return bookRepository.save(book);
     }
 
     @Transactional
     public Book update(Long id, BookRequest request){
+ Book book = bookRepository.findById(id).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND,40401,"图书不存在，编号："+id));
 
-
-
-        Book book = bookRepository.findById(id).orElseThrow(()-> new BusinessException(HttpStatus.NOT_FOUND,40401,"图书不存在，编号："+ id));
-
+  String title =request.title().trim();
+  String author = request.author().trim();
+// 注意最后的 id：排除自己，否则"只改库存不改书名"也会报重复
+        if (bookRepository.existsByTitleAndAuthorAndIdNot(title, author, id)) {
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,
+                    40902,
+                    "已存在同名同作者的图书《" + title + "》，请修改书名或作者"
+            );
+        }
         copyRequestToBook(request,book);
         return bookRepository.save(book);
     }

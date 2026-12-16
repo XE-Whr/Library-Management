@@ -1,6 +1,7 @@
 package org.example.library.controller;
 
 
+import jakarta.validation.Valid;
 import org.example.library.common.ApiResponse;
 import org.example.library.dto.BookRequest;
 import org.example.library.dto.PageResult;
@@ -28,12 +29,12 @@ public class BookController {
     }
 
     @PostMapping
-    public ApiResponse<Book> create(@RequestBody BookRequest request) {
+    public ApiResponse<Book> create(@Valid @RequestBody BookRequest request) {
         return ApiResponse.success(bookService.create(request));
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<Book> update(@PathVariable Long id, @RequestBody BookRequest request) {
+    public ApiResponse<Book> update(@Valid @PathVariable Long id, @RequestBody BookRequest request) {
         return ApiResponse.success(bookService.update(id, request));
     }
 
